@@ -79,6 +79,7 @@ static int xe_file_open(struct drm_device *dev, struct drm_file *file)
 	int ret = -ENOMEM;
 	struct task_struct *task = NULL;
 
+	printk("start xe_file_open\n");
 	xef = kzalloc(sizeof(*xef), GFP_KERNEL);
 	if (!xef)
 		return ret;
@@ -182,6 +183,7 @@ static void xe_file_close(struct drm_device *dev, struct drm_file *file)
 	xe_pm_runtime_put(xe);
 }
 
+// XXXX(liyunzheng) drm ioctls
 static const struct drm_ioctl_desc xe_ioctls[] = {
 	DRM_IOCTL_DEF_DRV(XE_DEVICE_QUERY, xe_query_ioctl, DRM_RENDER_ALLOW),
 	DRM_IOCTL_DEF_DRV(XE_GEM_CREATE, xe_gem_create_ioctl, DRM_RENDER_ALLOW),
@@ -208,6 +210,7 @@ static long xe_drm_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 	struct xe_device *xe = to_xe_device(file_priv->minor->dev);
 	long ret;
 
+	printk("start xe_drm_ioctl\n");
 	if (xe_device_wedged(xe))
 		return -ECANCELED;
 
@@ -226,6 +229,7 @@ static long xe_drm_compat_ioctl(struct file *file, unsigned int cmd, unsigned lo
 	struct xe_device *xe = to_xe_device(file_priv->minor->dev);
 	long ret;
 
+	printk("start xe_drm_compat_ioctl\n");
 	if (xe_device_wedged(xe))
 		return -ECANCELED;
 
@@ -417,11 +421,11 @@ struct xe_device *xe_device_create(struct pci_dev *pdev,
 	struct xe_device *xe;
 	int err;
 
-	xe_display_driver_set_hooks(&driver);
+	//xe_display_driver_set_hooks(&driver);
 
-	err = aperture_remove_conflicting_pci_devices(pdev, driver.name);
-	if (err)
-		return ERR_PTR(err);
+	//err = drm_aperture_remove_conflicting_pci_framebuffers(pdev, &driver);
+	//if (err)
+	//	return ERR_PTR(err);
 
 	xe = devm_drm_dev_alloc(&pdev->dev, &driver, struct xe_device, drm);
 	if (IS_ERR(xe))
@@ -772,50 +776,80 @@ int xe_device_probe(struct xe_device *xe)
 	struct xe_tile *tile;
 	struct xe_gt *gt;
 	int err;
+	u8 last_gt;
 	u8 id;
 
-	xe_pat_init_early(xe);
+	//xe_pat_init_early(xe);
 
-	err = xe_sriov_init(xe);
-	if (err)
-		return err;
+	//err = xe_sriov_init(xe);
+	//if (err)
+	//	return err;
 
-	xe->info.mem_region_mask = 1;
+	//xe->info.mem_region_mask = 1;
+	//err = xe_display_init_nommio(xe);
+	//if (err)
+	//	return err;
 
-	err = xe_set_dma_info(xe);
-	if (err)
-		return err;
+	//err = xe_set_dma_info(xe);
+	//if (err)
+	//	return err;
 
-	err = xe_mmio_probe_tiles(xe);
-	if (err)
-		return err;
+	//err = xe_mmio_probe_tiles(xe);
+	//if (err)
+	//	return err;
 
-	for_each_gt(gt, xe, id) {
-		err = xe_gt_init_early(gt);
-		if (err)
-			return err;
-	}
+	xe_ttm_sys_mgr_init(xe);
 
-	for_each_tile(tile, xe, id) {
-		err = xe_ggtt_init_early(tile->mem.ggtt);
-		if (err)
-			return err;
-	}
+	//for_each_gt(gt, xe, id) {
+	//	err = xe_gt_init_early(gt);
+	//	if (err)
+	//		return err;
+	//}
 
-	err = xe_devcoredump_init(xe);
-	if (err)
-		return err;
+	//for_each_tile(tile, xe, id) {
+	//	if (IS_SRIOV_VF(xe)) {
+	//		xe_guc_comm_init_early(&tile->primary_gt->uc.guc);
+	//		err = xe_gt_sriov_vf_bootstrap(tile->primary_gt);
+	//		if (err)
+	//			return err;
+	//		err = xe_gt_sriov_vf_query_config(tile->primary_gt);
+	//		if (err)
+	//			return err;
+	//	}
+	//	err = xe_ggtt_init_early(tile->mem.ggtt);
+	//	if (err)
+	//		return err;
+	//	if (IS_SRIOV_VF(xe)) {
+	//		err = xe_memirq_init(&tile->sriov.vf.memirq);
+	//		if (err)
+	//			return err;
+	//	}
+	//}
 
-	/*
-	 * From here on, if a step fails, make sure a Driver-FLR is triggereed
-	 */
-	err = devm_add_action_or_reset(xe->drm.dev, xe_driver_flr_fini, xe);
-	if (err)
-		return err;
+	//for_each_gt(gt, xe, id) {
+	//	err = xe_gt_init_hwconfig(gt);
+	//	if (err)
+	//		return err;
+	//}
 
-	err = probe_has_flat_ccs(xe);
-	if (err)
-		return err;
+	//err = xe_devcoredump_init(xe);
+	//if (err)
+	//	return err;
+	//err = devm_add_action_or_reset(xe->drm.dev, xe_driver_flr_fini, xe);
+	//if (err)
+	//	return err;
+
+	//err = xe_display_init_noirq(xe);
+	//if (err)
+	//	return err;
+
+	//err = xe_irq_install(xe);
+	//if (err)
+	//	goto err;
+
+	//err = xe_device_set_has_flat_ccs(xe);
+	//if (err)
+	//	goto err;
 
 	err = xe_vram_probe(xe);
 	if (err)
@@ -827,18 +861,8 @@ int xe_device_probe(struct xe_device *xe)
 			return err;
 	}
 
-	/*
-	 * Allow allocations only now to ensure xe_display_init_early()
-	 * is the first to allocate, always.
-	 */
-	err = xe_ttm_sys_mgr_init(xe);
-	if (err)
-		return err;
-
 	/* Allocate and map stolen after potential VRAM resize */
-	err = xe_ttm_stolen_mgr_init(xe);
-	if (err)
-		return err;
+	//xe_ttm_stolen_mgr_init(xe);
 
 	/*
 	 * Now that GT is initialized (TTM in particular),
@@ -846,61 +870,61 @@ int xe_device_probe(struct xe_device *xe)
 	 * This is the reason the first allocation needs to be done
 	 * inside display.
 	 */
-	err = xe_display_init_early(xe);
-	if (err)
-		return err;
+	//err = xe_display_init_early(xe);
+	//if (err)
+	//	return err;
 
-	for_each_tile(tile, xe, id) {
-		err = xe_tile_init(tile);
-		if (err)
-			return err;
-	}
+	//for_each_tile(tile, xe, id) {
+	//	err = xe_tile_init(tile);
+	//	if (err)
+	//		return err;
+	//}
 
-	err = xe_irq_install(xe);
-	if (err)
-		return err;
+	//err = xe_irq_install(xe);
+	//if (err)
+	//	return err;
 
-	for_each_gt(gt, xe, id) {
-		err = xe_gt_init(gt);
-		if (err)
-			return err;
-	}
+	//for_each_gt(gt, xe, id) {
+	//	err = xe_gt_init(gt);
+	//	if (err)
+	//		return err;
+	//}
 
-	if (xe->tiles->media_gt &&
-	    XE_WA(xe->tiles->media_gt, 15015404425_disable))
-		XE_DEVICE_WA_DISABLE(xe, 15015404425);
+	//if (xe->tiles->media_gt &&
+	//    XE_WA(xe->tiles->media_gt, 15015404425_disable))
+	//	XE_DEVICE_WA_DISABLE(xe, 15015404425);
 
-	xe_nvm_init(xe);
+	//xe_nvm_init(xe);
 
-	err = xe_heci_gsc_init(xe);
-	if (err)
-		return err;
+	//err = xe_heci_gsc_init(xe);
+	//if (err)
+	//	return err;
 
-	err = xe_oa_init(xe);
-	if (err)
-		return err;
+	//err = xe_oa_init(xe);
+	//if (err)
+	//	return err;
 
-	err = xe_display_init(xe);
-	if (err)
-		return err;
+	//err = xe_display_init(xe);
+	//if (err)
+	//	return err;
 
-	err = xe_pxp_init(xe);
-	if (err)
-		return err;
+	//err = xe_pxp_init(xe);
+	//if (err)
+	//	return err;
 
 	err = drm_dev_register(&xe->drm, 0);
 	if (err)
 		return err;
 
-	xe_display_register(xe);
+	//xe_display_register(xe);
 
-	err = xe_oa_register(xe);
-	if (err)
-		goto err_unregister_display;
+	//err = xe_oa_register(xe);
+	//if (err)
+	//	goto err_unregister_display;
 
-	err = xe_pmu_register(&xe->pmu);
-	if (err)
-		goto err_unregister_display;
+	//err = xe_pmu_register(&xe->pmu);
+	//if (err)
+	//	goto err_unregister_display;
 
 	err = xe_device_sysfs_init(xe);
 	if (err)
@@ -908,18 +932,18 @@ int xe_device_probe(struct xe_device *xe)
 
 	xe_debugfs_register(xe);
 
-	err = xe_hwmon_register(xe);
-	if (err)
-		goto err_unregister_display;
+	//err = xe_hwmon_register(xe);
+	//if (err)
+	//	goto err_unregister_display;
 
-	err = xe_i2c_probe(xe);
-	if (err)
-		goto err_unregister_display;
+	//err = xe_i2c_probe(xe);
+	//if (err)
+	//	goto err_unregister_display;
 
-	for_each_gt(gt, xe, id)
-		xe_gt_sanitize_freq(gt);
+	//for_each_gt(gt, xe, id)
+	//	xe_gt_sanitize_freq(gt);
 
-	xe_vsec_init(xe);
+	//xe_vsec_init(xe);
 
 	return devm_add_action_or_reset(xe->drm.dev, xe_device_sanitize, xe);
 
@@ -931,9 +955,9 @@ err_unregister_display:
 
 void xe_device_remove(struct xe_device *xe)
 {
-	xe_display_unregister(xe);
+	//xe_display_unregister(xe);
 
-	xe_nvm_fini(xe);
+	//xe_nvm_fini(xe);
 
 	drm_dev_unplug(&xe->drm);
 

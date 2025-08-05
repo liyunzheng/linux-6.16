@@ -344,6 +344,8 @@ static const struct xe_device_desc ptl_desc = {
 #undef PLATFORM
 __diag_pop();
 
+static const struct xe_device_desc ada_desc = {
+};
 /*
  * Make sure any device matches here are from most specific to most
  * general.  For example, since the Quanta match is based on the subsystem
@@ -351,25 +353,24 @@ __diag_pop();
  * PCI ID matches, otherwise we'll use the wrong info struct above.
  */
 static const struct pci_device_id pciidlist[] = {
-	INTEL_TGL_IDS(INTEL_VGA_DEVICE, &tgl_desc),
-	INTEL_RKL_IDS(INTEL_VGA_DEVICE, &rkl_desc),
-	INTEL_ADLS_IDS(INTEL_VGA_DEVICE, &adl_s_desc),
-	INTEL_ADLP_IDS(INTEL_VGA_DEVICE, &adl_p_desc),
-	INTEL_ADLN_IDS(INTEL_VGA_DEVICE, &adl_n_desc),
-	INTEL_RPLU_IDS(INTEL_VGA_DEVICE, &adl_p_desc),
-	INTEL_RPLP_IDS(INTEL_VGA_DEVICE, &adl_p_desc),
-	INTEL_RPLS_IDS(INTEL_VGA_DEVICE, &adl_s_desc),
-	INTEL_DG1_IDS(INTEL_VGA_DEVICE, &dg1_desc),
-	INTEL_ATS_M_IDS(INTEL_VGA_DEVICE, &ats_m_desc),
-	INTEL_ARL_IDS(INTEL_VGA_DEVICE, &mtl_desc),
-	INTEL_DG2_IDS(INTEL_VGA_DEVICE, &dg2_desc),
-	INTEL_MTL_IDS(INTEL_VGA_DEVICE, &mtl_desc),
-	INTEL_LNL_IDS(INTEL_VGA_DEVICE, &lnl_desc),
-	INTEL_BMG_IDS(INTEL_VGA_DEVICE, &bmg_desc),
-	INTEL_PTL_IDS(INTEL_VGA_DEVICE, &ptl_desc),
+//	XE_TGL_IDS(INTEL_VGA_DEVICE, &tgl_desc),
+//	XE_RKL_IDS(INTEL_VGA_DEVICE, &rkl_desc),
+//	XE_ADLS_IDS(INTEL_VGA_DEVICE, &adl_s_desc),
+//	XE_ADLP_IDS(INTEL_VGA_DEVICE, &adl_p_desc),
+//	XE_ADLN_IDS(INTEL_VGA_DEVICE, &adl_n_desc),
+//	XE_RPLP_IDS(INTEL_VGA_DEVICE, &adl_p_desc),
+//	XE_RPLS_IDS(INTEL_VGA_DEVICE, &adl_s_desc),
+//	XE_DG1_IDS(INTEL_VGA_DEVICE, &dg1_desc),
+//	XE_ATS_M_IDS(INTEL_VGA_DEVICE, &ats_m_desc),
+//	XE_DG2_IDS(INTEL_VGA_DEVICE, &dg2_desc),
+//	XE_MTL_IDS(INTEL_VGA_DEVICE, &mtl_desc),
+//	XE_LNL_IDS(INTEL_VGA_DEVICE, &lnl_desc),
+//	XE_BMG_IDS(INTEL_VGA_DEVICE, &bmg_desc),
+	{0x1e93, 0x1003, PCI_ANY_ID, PCI_ANY_ID, 0, 0, &ada_desc },
 	{ }
 };
 MODULE_DEVICE_TABLE(pci, pciidlist);
+
 
 /* is device_id present in comma separated list of ids */
 static bool device_id_in_list(u16 device_id, const char *devices, bool negative)
@@ -562,34 +563,24 @@ static int xe_info_init_early(struct xe_device *xe,
 {
 	int err;
 
-	xe->info.platform_name = desc->platform_name;
-	xe->info.platform = desc->platform;
-	xe->info.subplatform = subplatform_desc ?
-		subplatform_desc->subplatform : XE_SUBPLATFORM_NONE;
+	//xe->info.platform_name = desc->platform_name;
+	//xe->info.platform = desc->platform;
+	//xe->info.subplatform = subplatform_desc ?
+	//	subplatform_desc->subplatform : XE_SUBPLATFORM_NONE;
 
-	xe->info.dma_mask_size = desc->dma_mask_size;
-	xe->info.is_dgfx = desc->is_dgfx;
-	xe->info.has_fan_control = desc->has_fan_control;
-	xe->info.has_mbx_power_limits = desc->has_mbx_power_limits;
-	xe->info.has_gsc_nvm = desc->has_gsc_nvm;
-	xe->info.has_heci_gscfi = desc->has_heci_gscfi;
-	xe->info.has_heci_cscfi = desc->has_heci_cscfi;
-	xe->info.has_llc = desc->has_llc;
-	xe->info.has_pxp = desc->has_pxp;
-	xe->info.has_sriov = desc->has_sriov;
-	xe->info.skip_guc_pc = desc->skip_guc_pc;
-	xe->info.skip_mtcfg = desc->skip_mtcfg;
-	xe->info.skip_pcode = desc->skip_pcode;
-	xe->info.needs_scratch = desc->needs_scratch;
+	//xe->info.is_dgfx = desc->is_dgfx;
+	//xe->info.has_heci_gscfi = desc->has_heci_gscfi;
+	//xe->info.has_heci_cscfi = desc->has_heci_cscfi;
+	//xe->info.has_llc = desc->has_llc;
+	//xe->info.has_mmio_ext = desc->has_mmio_ext;
+	xe->info.has_sriov = 0;
+	//xe->info.skip_guc_pc = desc->skip_guc_pc;
+	//xe->info.skip_mtcfg = desc->skip_mtcfg;
+	//xe->info.skip_pcode = desc->skip_pcode;
 
-	xe->info.probe_display = IS_ENABLED(CONFIG_DRM_XE_DISPLAY) &&
-				 xe_modparam.probe_display &&
-				 desc->has_display;
-
-	xe_assert(xe, desc->max_gt_per_tile > 0);
-	xe_assert(xe, desc->max_gt_per_tile <= XE_MAX_GT_PER_TILE);
-	xe->info.max_gt_per_tile = desc->max_gt_per_tile;
-	xe->info.tile_count = 1 + desc->max_remote_tiles;
+	//xe->info.probe_display = IS_ENABLED(CONFIG_DRM_XE_DISPLAY) &&
+	//			 xe_modparam.probe_display &&
+	//			 desc->has_display;
 
 	err = xe_tile_init_early(xe_device_get_root_tile(xe), xe, 0);
 	if (err)
@@ -623,98 +614,115 @@ static int xe_info_init(struct xe_device *xe,
 	 * platforms before GMD_ID. In that case the IP descriptions and
 	 * versions are simply derived from that.
 	 */
-	if (desc->pre_gmdid_graphics_ip) {
-		graphics_ip = desc->pre_gmdid_graphics_ip;
-		media_ip = desc->pre_gmdid_media_ip;
-		xe->info.step = xe_step_pre_gmdid_get(xe);
-	} else {
-		xe_assert(xe, !desc->pre_gmdid_media_ip);
-		handle_gmdid(xe, &graphics_ip, &media_ip,
-			     &graphics_gmdid_revid, &media_gmdid_revid);
-		xe->info.step = xe_step_gmdid_get(xe,
-						  graphics_gmdid_revid,
-						  media_gmdid_revid);
-	}
+	//if (desc->pre_gmdid_graphics_ip) {
+	//	graphics_ip = desc->pre_gmdid_graphics_ip;
+	//	media_ip = desc->pre_gmdid_media_ip;
+	//	xe->info.step = xe_step_pre_gmdid_get(xe);
+	//} else {
+	//	xe_assert(xe, !desc->pre_gmdid_media_ip);
+	//	handle_gmdid(xe, &graphics_ip, &media_ip,
+	//		     &graphics_gmdid_revid, &media_gmdid_revid);
+	//	xe->info.step = xe_step_gmdid_get(xe,
+	//					  graphics_gmdid_revid,
+	//					  media_gmdid_revid);
+	//}
 
-	/*
-	 * If we couldn't detect the graphics IP, that's considered a fatal
-	 * error and we should abort driver load.  Failing to detect media
-	 * IP is non-fatal; we'll just proceed without enabling media support.
-	 */
-	if (!graphics_ip)
-		return -ENODEV;
+	///*
+	// * If we couldn't detect the graphics IP, that's considered a fatal
+	// * error and we should abort driver load.  Failing to detect media
+	// * IP is non-fatal; we'll just proceed without enabling media support.
+	// */
+	//if (!graphics_ip)
+	//	return -ENODEV;
 
-	xe->info.graphics_verx100 = graphics_ip->verx100;
-	xe->info.graphics_name = graphics_ip->name;
-	graphics_desc = graphics_ip->desc;
+	//xe->info.graphics_verx100 = graphics_ip->verx100;
+	//xe->info.graphics_name = graphics_ip->name;
+	//graphics_desc = graphics_ip->desc;
 
-	if (media_ip) {
-		xe->info.media_verx100 = media_ip->verx100;
-		xe->info.media_name = media_ip->name;
-		media_desc = media_ip->desc;
-	} else {
-		xe->info.media_name = "none";
-		media_desc = NULL;
-	}
+	//if (media_ip) {
+	//	xe->info.media_verx100 = media_ip->verx100;
+	//	xe->info.media_name = media_ip->name;
+	//	media_desc = media_ip->desc;
+	//} else {
+	//	xe->info.media_name = "none";
+	//	media_desc = NULL;
+	//}
 
-	xe->info.vram_flags = graphics_desc->vram_flags;
-	xe->info.va_bits = graphics_desc->va_bits;
-	xe->info.vm_max_level = graphics_desc->vm_max_level;
-	xe->info.has_asid = graphics_desc->has_asid;
-	xe->info.has_atomic_enable_pte_bit = graphics_desc->has_atomic_enable_pte_bit;
-	if (xe->info.platform != XE_PVC)
-		xe->info.has_device_atomics_on_smem = 1;
+	//xe->info.vram_flags = graphics_desc->vram_flags;
+	//xe->info.va_bits = graphics_desc->va_bits;
+	//xe->info.vm_max_level = graphics_desc->vm_max_level;
+	//xe->info.has_asid = graphics_desc->has_asid;
+	//xe->info.has_atomic_enable_pte_bit = graphics_desc->has_atomic_enable_pte_bit;
+	//if (xe->info.platform != XE_PVC)
+	//	xe->info.has_device_atomics_on_smem = 1;
 
-	/* Runtime detection may change this later */
-	xe->info.has_flat_ccs = graphics_desc->has_flat_ccs;
+	///* Runtime detection may change this later */
+	//xe->info.has_flat_ccs = graphics_desc->has_flat_ccs;
 
-	xe->info.has_range_tlb_invalidation = graphics_desc->has_range_tlb_invalidation;
-	xe->info.has_usm = graphics_desc->has_usm;
-	xe->info.has_64bit_timestamp = graphics_desc->has_64bit_timestamp;
+	//xe->info.has_range_tlb_invalidation = graphics_desc->has_range_tlb_invalidation;
+	//xe->info.has_usm = graphics_desc->has_usm;
+	//xe->info.has_64bit_timestamp = graphics_desc->has_64bit_timestamp;
 
-	for_each_remote_tile(tile, xe, id) {
-		int err;
+    xe->info.graphics_name = "custom device";
+    xe->info.media_name = "none";
+    //
+    //  xe->info.dma_mask_size = graphics_desc->dma_mask_size;
+    //  xe->info.vram_flags = graphics_desc->vram_flags;
+    xe->info.va_bits = 48;
+    //  xe->info.vm_max_level = graphics_desc->vm_max_level;
+    //  xe->info.has_asid = graphics_desc->has_asid;
+    //  xe->info.has_atomic_enable_pte_bit = graphics_desc->has_atomic_enable_pte_bit;
+    //  if (xe->info.platform != XE_PVC)
+    //      xe->info.has_device_atomics_on_smem = 1;
+    //  xe->info.has_flat_ccs = graphics_desc->has_flat_ccs;
+    //  xe->info.has_range_tlb_invalidation = graphics_desc->has_range_tlb_invalidation;
+    xe->info.has_usm = 1;
+    xe->info.tile_count = 1;
+    xe->info.is_dgfx = 1;
 
-		err = xe_tile_init_early(tile, xe, id);
-		if (err)
-			return err;
-	}
+	//for_each_remote_tile(tile, xe, id) {
+	//	int err;
 
-	/*
-	 * All platforms have at least one primary GT.  Any platform with media
-	 * version 13 or higher has an additional dedicated media GT.  And
-	 * depending on the graphics IP there may be additional "remote tiles."
-	 * All of these together determine the overall GT count.
-	 */
-	for_each_tile(tile, xe, id) {
-		gt = tile->primary_gt;
-		gt->info.type = XE_GT_TYPE_MAIN;
-		gt->info.id = tile->id * xe->info.max_gt_per_tile;
-		gt->info.has_indirect_ring_state = graphics_desc->has_indirect_ring_state;
-		gt->info.engine_mask = graphics_desc->hw_engine_mask;
-		xe->info.gt_count++;
+	//	err = xe_tile_init_early(tile, xe, id);
+	//	if (err)
+	//		return err;
+	//}
 
-		if (MEDIA_VER(xe) < 13 && media_desc)
-			gt->info.engine_mask |= media_desc->hw_engine_mask;
+	///*
+	// * All platforms have at least one primary GT.  Any platform with media
+	// * version 13 or higher has an additional dedicated media GT.  And
+	// * depending on the graphics IP there may be additional "remote tiles."
+	// * All of these together determine the overall GT count.
+	// */
+	//for_each_tile(tile, xe, id) {
+	//	gt = tile->primary_gt;
+	//	gt->info.type = XE_GT_TYPE_MAIN;
+	//	gt->info.id = tile->id * xe->info.max_gt_per_tile;
+	//	gt->info.has_indirect_ring_state = graphics_desc->has_indirect_ring_state;
+	//	gt->info.engine_mask = graphics_desc->hw_engine_mask;
+	//	xe->info.gt_count++;
 
-		if (MEDIA_VER(xe) < 13 || !media_desc)
-			continue;
+	//	if (MEDIA_VER(xe) < 13 && media_desc)
+	//		gt->info.engine_mask |= media_desc->hw_engine_mask;
 
-		/*
-		 * Allocate and setup media GT for platforms with standalone
-		 * media.
-		 */
-		tile->media_gt = xe_gt_alloc(tile);
-		if (IS_ERR(tile->media_gt))
-			return PTR_ERR(tile->media_gt);
+	//	if (MEDIA_VER(xe) < 13 || !media_desc)
+	//		continue;
 
-		gt = tile->media_gt;
-		gt->info.type = XE_GT_TYPE_MEDIA;
-		gt->info.id = tile->id * xe->info.max_gt_per_tile + 1;
-		gt->info.has_indirect_ring_state = media_desc->has_indirect_ring_state;
-		gt->info.engine_mask = media_desc->hw_engine_mask;
-		xe->info.gt_count++;
-	}
+	//	/*
+	//	 * Allocate and setup media GT for platforms with standalone
+	//	 * media.
+	//	 */
+	//	tile->media_gt = xe_gt_alloc(tile);
+	//	if (IS_ERR(tile->media_gt))
+	//		return PTR_ERR(tile->media_gt);
+
+	//	gt = tile->media_gt;
+	//	gt->info.type = XE_GT_TYPE_MEDIA;
+	//	gt->info.id = tile->id * xe->info.max_gt_per_tile + 1;
+	//	gt->info.has_indirect_ring_state = media_desc->has_indirect_ring_state;
+	//	gt->info.engine_mask = media_desc->hw_engine_mask;
+	//	xe->info.gt_count++;
+	//}
 
 	return 0;
 }
@@ -759,17 +767,17 @@ static int xe_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 	struct xe_device *xe;
 	int err;
 
-	if (desc->require_force_probe && !id_forced(pdev->device)) {
-		dev_info(&pdev->dev,
-			 "Your graphics device %04x is not officially supported\n"
-			 "by xe driver in this kernel version. To force Xe probe,\n"
-			 "use xe.force_probe='%04x' and i915.force_probe='!%04x'\n"
-			 "module parameters or CONFIG_DRM_XE_FORCE_PROBE='%04x' and\n"
-			 "CONFIG_DRM_I915_FORCE_PROBE='!%04x' configuration options.\n",
-			 pdev->device, pdev->device, pdev->device,
-			 pdev->device, pdev->device);
-		return -ENODEV;
-	}
+//	if (desc->require_force_probe && !id_forced(pdev->device)) {
+//		dev_info(&pdev->dev,
+//			 "Your graphics device %04x is not officially supported\n"
+//			 "by xe driver in this kernel version. To force Xe probe,\n"
+//			 "use xe.force_probe='%04x' and i915.force_probe='!%04x'\n"
+//			 "module parameters or CONFIG_DRM_XE_FORCE_PROBE='%04x' and\n"
+//			 "CONFIG_DRM_I915_FORCE_PROBE='!%04x' configuration options.\n",
+//			 pdev->device, pdev->device, pdev->device,
+//			 pdev->device, pdev->device);
+//		return -ENODEV;
+//	}
 
 	if (id_blocked(pdev->device)) {
 		dev_info(&pdev->dev, "Probe blocked for device [%04x:%04x].\n",
@@ -790,8 +798,8 @@ static int xe_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 
 	pci_set_drvdata(pdev, &xe->drm);
 
-	xe_pm_assert_unbounded_bridge(xe);
-	subplatform_desc = find_subplatform(xe, desc);
+	//xe_pm_assert_unbounded_bridge(xe);
+	//subplatform_desc = find_subplatform(xe, desc);
 
 	pci_set_master(pdev);
 
@@ -800,15 +808,6 @@ static int xe_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 		return err;
 
 	err = xe_device_probe_early(xe);
-	/*
-	 * In Boot Survivability mode, no drm card is exposed and driver
-	 * is loaded with bare minimum to allow for firmware to be
-	 * flashed through mei. Return success, if survivability mode
-	 * is enabled due to pcode failure or configfs being set
-	 */
-	if (xe_survivability_mode_is_enabled(xe))
-		return 0;
-
 	if (err)
 		return err;
 
@@ -816,9 +815,9 @@ static int xe_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 	if (err)
 		return err;
 
-	err = xe_display_probe(xe);
-	if (err)
-		return err;
+	//err = xe_display_probe(xe);
+	//if (err)
+	//	return err;
 
 	drm_dbg(&xe->drm, "%s %s %04x:%04x dgfx:%d gfx:%s (%d.%02d) media:%s (%d.%02d) display:%s dma_m_s:%d tc:%d gscfi:%d cscfi:%d",
 		desc->platform_name,
@@ -844,20 +843,20 @@ static int xe_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 		str_yes_no(xe_device_has_sriov(xe)),
 		xe_sriov_mode_to_string(xe_device_sriov_mode(xe)));
 
-	err = xe_pm_init_early(xe);
-	if (err)
-		return err;
+	//err = xe_pm_init_early(xe);
+	//if (err)
+	//	return err;
 
 	err = xe_device_probe(xe);
 	if (err)
 		return err;
 
-	err = xe_pm_init(xe);
-	if (err)
-		goto err_driver_cleanup;
+	//err = xe_pm_init(xe);
+	//if (err)
+	//	goto err_driver_cleanup;
 
-	drm_dbg(&xe->drm, "d3cold: capable=%s\n",
-		str_yes_no(xe->d3cold.capable));
+	//drm_dbg(&xe->drm, "d3cold: capable=%s\n",
+	//	str_yes_no(xe->d3cold.capable));
 
 	return 0;
 
@@ -1026,6 +1025,7 @@ static struct pci_driver xe_pci_driver = {
 
 int xe_register_pci_driver(void)
 {
+	printk("start xe registor\n");
 	return pci_register_driver(&xe_pci_driver);
 }
 

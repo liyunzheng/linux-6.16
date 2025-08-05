@@ -1773,26 +1773,26 @@ struct xe_vm *xe_vm_create(struct xe_device *xe, u32 flags)
 	xe_vm_unlock(vm);
 
 	/* Kernel migration VM shouldn't have a circular loop.. */
-	if (!(flags & XE_VM_FLAG_MIGRATION)) {
-		for_each_tile(tile, xe, id) {
-			struct xe_exec_queue *q;
-			u32 create_flags = EXEC_QUEUE_FLAG_VM;
+	//if (!(flags & XE_VM_FLAG_MIGRATION)) {
+	//	for_each_tile(tile, xe, id) {
+	//		struct xe_exec_queue *q;
+	//		u32 create_flags = EXEC_QUEUE_FLAG_VM;
 
-			if (!vm->pt_root[id])
-				continue;
+	//		if (!vm->pt_root[id])
+	//			continue;
 
-			q = xe_exec_queue_create_bind(xe, tile, create_flags, 0);
-			if (IS_ERR(q)) {
-				err = PTR_ERR(q);
-				goto err_close;
-			}
-			vm->q[id] = q;
-			number_tiles++;
-		}
-	}
+	//		q = xe_exec_queue_create_bind(xe, tile, create_flags, 0);
+	//		if (IS_ERR(q)) {
+	//			err = PTR_ERR(q);
+	//			goto err_close;
+	//		}
+	//		vm->q[id] = q;
+	//		number_tiles++;
+	//	}
+	//}
 
-	if (number_tiles > 1)
-		vm->composite_fence_ctx = dma_fence_context_alloc(1);
+	//if (number_tiles > 1)
+	//	vm->composite_fence_ctx = dma_fence_context_alloc(1);
 
 	trace_xe_vm_create(vm);
 
@@ -2068,8 +2068,8 @@ int xe_vm_create_ioctl(struct drm_device *dev, void *data,
 	if (XE_IOCTL_DBG(xe, args->extensions))
 		return -EINVAL;
 
-	if (XE_WA(xe_root_mmio_gt(xe), 14016763929))
-		args->flags |= DRM_XE_VM_CREATE_FLAG_SCRATCH_PAGE;
+	//if (XE_WA(xe_root_mmio_gt(xe), 14016763929))
+	//	args->flags |= DRM_XE_VM_CREATE_FLAG_SCRATCH_PAGE;
 
 	if (XE_IOCTL_DBG(xe, args->flags & DRM_XE_VM_CREATE_FLAG_FAULT_MODE &&
 			 !xe->info.has_usm))
